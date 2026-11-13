@@ -11,13 +11,12 @@ import sugtao4423.lod.App
 import sugtao4423.lod.databinding.ListItemUserBinding
 import sugtao4423.lod.ui.adapter.UpdatableListAdapter
 import sugtao4423.lod.ui.loadUrl
+import sugtao4423.lod.utils.withComma
 import sugtao4423.twitter4j.User
-import java.text.NumberFormat
 
 class UserListAdapter(context: Context) : UpdatableListAdapter<User, UserListAdapter.ViewHolder>() {
 
     private val userListViewModel = UserListViewModel(context.applicationContext as App)
-    private val numberFormat = NumberFormat.getInstance()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -56,10 +55,10 @@ class UserListAdapter(context: Context) : UpdatableListAdapter<User, UserListAda
             userDescription.setTextSize(TypedValue.COMPLEX_UNIT_SP, vm.textSize)
 
             userCountDetail.text = "Tweet: %s  Fav: %s  Follow: %s  Follower: %s".format(
-                numberFormat.format(user.statusesCount),
-                numberFormat.format(user.favoritesCount),
-                numberFormat.format(user.followingCount),
-                numberFormat.format(user.followersCount),
+                user.statusesCount.withComma(),
+                user.favoritesCount.withComma(),
+                user.followingCount.withComma(),
+                user.followersCount.withComma(),
             )
             userCountDetail.setTextSize(TypedValue.COMPLEX_UNIT_SP, vm.dateTextSize)
         }

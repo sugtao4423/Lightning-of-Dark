@@ -12,8 +12,8 @@ import sugtao4423.lod.App
 import sugtao4423.lod.R
 import sugtao4423.lod.entity.Account
 import sugtao4423.lod.utils.showToast
+import sugtao4423.lod.utils.withComma
 import sugtao4423.twitterweb4j.model.CreateTweet
-import java.text.NumberFormat
 
 sealed interface OptionEvent {
     data class SearchUser(val screenName: String) : OptionEvent
@@ -73,11 +73,10 @@ class OptionViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun showLevelInfo() {
-        val nf = NumberFormat.getInstance()
         val lv = app.levelRepository
-        val level = nf.format(lv.getLevel())
-        val nextExp = nf.format(lv.getNextExp())
-        val totalExp = nf.format(lv.getTotalExp())
+        val level = lv.getLevel().withComma()
+        val nextExp = lv.getNextExp().withComma()
+        val totalExp = lv.getTotalExp().withComma()
         val message = app.getString(R.string.param_next_level_total_exp, level, nextExp, totalExp)
         _events.trySend(OptionEvent.ShowLevelInfoDialog(message))
     }
