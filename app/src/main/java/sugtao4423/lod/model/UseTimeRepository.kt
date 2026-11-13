@@ -2,9 +2,9 @@ package sugtao4423.lod.model
 
 import sugtao4423.lod.dao.UseTimeDao
 import sugtao4423.lod.entity.UseTime
-import java.text.SimpleDateFormat
+import sugtao4423.lod.utils.formatDate
 import java.util.Calendar
-import java.util.Locale
+import java.util.Date
 
 class UseTimeRepository(private val useTimeDao: UseTimeDao) {
 
@@ -37,7 +37,7 @@ class UseTimeRepository(private val useTimeDao: UseTimeDao) {
 
     suspend fun getRecordStartDate(): String {
         val startUnixTime = useTimeDao.getRecordStartUnixTime() ?: return "null"
-        return SimpleDateFormat("yyyy/MM/dd", Locale.getDefault()).format(startUnixTime)
+        return Date(startUnixTime).formatDate()
     }
 
     suspend fun save(useTime: Long) {

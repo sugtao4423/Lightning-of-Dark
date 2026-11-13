@@ -13,11 +13,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import sugtao4423.lod.App
 import sugtao4423.lod.R
+import sugtao4423.lod.utils.formatDateTime
 import sugtao4423.lod.utils.withComma
 import sugtao4423.twitter4j.UrlEntity
 import sugtao4423.twitter4j.User
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 data class DetailUiState(
     val bannerUrl: String? = null,
@@ -49,7 +48,6 @@ sealed interface DetailEvent {
 class DetailFragmentViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<App>()
-    private val dateFormat = SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.JAPANESE)
 
     private var user: User? = null
 
@@ -80,7 +78,7 @@ class DetailFragmentViewModel(application: Application) : AndroidViewModel(appli
                 favoriteCount = user.favoritesCount.withComma(),
                 followingCount = user.followingCount.withComma(),
                 followersCount = user.followersCount.withComma(),
-                createDate = dateFormat.format(user.createdAt),
+                createDate = user.createdAt.formatDateTime(),
             )
         }
         if (isShowRelationship) {

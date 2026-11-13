@@ -13,11 +13,10 @@ import sugtao4423.lod.ui.adapter.UpdatableListAdapter
 import sugtao4423.lod.ui.adapter.tweet.click.OnTweetItemClicked
 import sugtao4423.lod.ui.adapter.tweet.click.OnTweetItemLongClicked
 import sugtao4423.lod.ui.loadUrl
+import sugtao4423.lod.utils.formatDateTime
 import sugtao4423.lod.utils.original
 import sugtao4423.twitter4j.Status
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 class TweetListAdapter(context: Context) :
     UpdatableListAdapter<Status, TweetListAdapter.ViewHolder>() {
@@ -90,10 +89,8 @@ class TweetListAdapter(context: Context) :
     }
 
     private fun statusDates(status: Status): String {
-        val isShowMilliSec = tweetListViewModel.isShowMilliSeconds
-        val sdfPattern = "yyyy/MM/dd HH:mm:ss" + (if (isShowMilliSec) ".SSS" else "")
-        val date = SimpleDateFormat(sdfPattern, Locale.getDefault())
-            .format(Date((status.original().id shr 22) + 1288834974657L))
+        val idDate = Date((status.original().id shr 22) + 1288834974657L)
+        val date = idDate.formatDateTime(tweetListViewModel.isShowMilliSeconds)
         return when {
             status.isRetweet -> "$date  Retweeted by "
             status.source == null -> date
