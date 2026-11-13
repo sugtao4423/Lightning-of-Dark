@@ -60,7 +60,7 @@ sealed interface TweetEvent {
 class TweetActivityViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
-        const val MAX_MEDIA_COUNT = 4
+        const val MAX_MEDIA_COUNT = 20
         const val MAX_IMAGE_SIZE = 5 * 1024 * 1024L
         const val MAX_IMAGE_RESOLUTION = 8192
     }
