@@ -3,7 +3,6 @@ package sugtao4423.lod.ui.intent
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +33,6 @@ class IntentActivityViewModel(application: Application) : AndroidViewModel(appli
     fun doIntentAction(intent: Intent) {
         if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
             onActionView(intent.data!!)
-        } else if (intent.action == Intent.ACTION_SEND && intent.extras != null) {
-            onActionSend(intent.extras!!)
         }
     }
 
@@ -76,22 +73,6 @@ class IntentActivityViewModel(application: Application) : AndroidViewModel(appli
             }
         }.joinToString(" ")
         _events.trySend(IntentEvent.StartTweetActivity(text))
-    }
-
-    private fun onActionSend(intentExtra: Bundle) {
-        val subject = intentExtra.getString(Intent.EXTRA_SUBJECT) ?: ""
-        val text = intentExtra.getString(Intent.EXTRA_TEXT) ?: ""
-
-        val youtubeShareMatcher = Regex.youtubeShareSubject.matcher(subject)
-        val tweetText = when {
-            youtubeShareMatcher.find() -> {
-                "${youtubeShareMatcher.group(Regex.youtubeVideoNameGroup)} $text @YouTubeより"
-            }
-
-            subject.isEmpty() -> text
-            else -> "$subject $text"
-        }
-        _events.trySend(IntentEvent.StartTweetActivity(tweetText))
     }
 
     fun showStatus(status: Status) {
