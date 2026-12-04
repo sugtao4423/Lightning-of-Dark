@@ -27,12 +27,18 @@ import sugtao4423.lod.entity.NewTweetMediaStatus
 import sugtao4423.lod.entity.NewTweetMediaType
 import sugtao4423.lod.entity.Resolution
 import sugtao4423.lod.playing_music_data.MusicDataKey
+import sugtao4423.lod.utils.Regex
 import sugtao4423.lod.utils.showToast
 import sugtao4423.lod.utils.toStatusUrl
 import sugtao4423.twitter4j.Status
 import sugtao4423.twitterweb4j.model.CreateTweet
 import kotlin.math.max
 import kotlin.math.round
+
+sealed interface TweetIntent {
+    data class Internal(val type: Int, val toStatus: Status?, val text: String?) : TweetIntent
+    data class External(val subject: String, val text: String, val images: List<Uri>?) : TweetIntent
+}
 
 data class TweetUiState(
     val accountScreenName: String = "",
@@ -65,22 +71,12 @@ class TweetActivityViewModel(application: Application) : AndroidViewModel(applic
         const val MAX_IMAGE_RESOLUTION = 8192
     }
 
+    private var started = false
     private val app = getApplication<App>()
 
-    var tweetType: Int = 0
-        set(value) {
-            field = value
-            onSetTweetType()
-        }
-    var toStatus: Status? = null
-        set(value) {
-            field = when {
-                value == null -> null
-                value.isRetweet -> value.retweetedStatus
-                else -> value
-            }
-        }
-    var externalText: String? = null
+    private var tweetType: Int = TweetActivity.TYPE_NEWTWEET
+    private var toStatus: Status? = null
+    private var externalText: String? = null
 
     private val _uiState = MutableStateFlow(
         TweetUiState(accountScreenName = "@${app.account.screenName}")
@@ -97,7 +93,30 @@ class TweetActivityViewModel(application: Application) : AndroidViewModel(applic
     private val _events = Channel<TweetEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    private fun onSetTweetType() {
+    fun start(intent: TweetIntent) {
+        if (started) return
+        started = true
+
+        if (intent is TweetIntent.Internal) {
+            tweetType = intent.type
+            toStatus = intent.toStatus?.let { if (it.isRetweet) it.retweetedStatus else it }
+            externalText = intent.text
+        } else if (intent is TweetIntent.External) {
+            tweetType = TweetActivity.TYPE_EXTERNALTEXT
+
+            val ytShare = Regex.youtubeShareSubject.matcher(intent.subject)
+            externalText = when {
+                ytShare.find() -> "${ytShare.group(Regex.youtubeVideoNameGroup)} ${intent.text} @YouTubeより"
+                intent.subject.isEmpty() -> intent.text
+                else -> "${intent.subject} ${intent.text}"
+            }
+
+            intent.images?.let { onMediaPicked(it) }
+        }
+        applyUi()
+    }
+
+    private fun applyUi() {
         val actionBarTitle = when (tweetType) {
             TweetActivity.TYPE_REPLY, TweetActivity.TYPE_QUOTERT -> null
             TweetActivity.TYPE_UNOFFICIALRT -> R.string.unofficial_rt
