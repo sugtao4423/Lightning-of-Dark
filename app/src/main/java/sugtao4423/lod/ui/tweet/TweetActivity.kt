@@ -1,6 +1,7 @@
 package sugtao4423.lod.ui.tweet
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.result.ActivityResult
@@ -84,6 +85,22 @@ class TweetActivity : LoDBaseActivity() {
     }
 
     private fun parseIntent(): TweetIntent {
+        if (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE) {
+            val images = if (intent.action == Intent.ACTION_SEND) {
+                IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                    ?.let { listOf(it) }
+            } else {
+                IntentCompat.getParcelableArrayListExtra(
+                    intent, Intent.EXTRA_STREAM, Uri::class.java
+                )
+            }
+            return TweetIntent.External(
+                intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: "",
+                intent.getStringExtra(Intent.EXTRA_TEXT) ?: "",
+                images,
+            )
+        }
+
         return TweetIntent.Internal(
             intent.getIntExtra(INTENT_EXTRA_KEY_TYPE, TYPE_NEWTWEET),
             IntentCompat.getSerializableExtra(intent, INTENT_EXTRA_KEY_STATUS, Status::class.java),
