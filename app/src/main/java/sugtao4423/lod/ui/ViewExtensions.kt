@@ -47,7 +47,7 @@ fun ImageView.loadWithThumbnail(
 ) {
     val glide = Glide.with(this)
     glide.load(originalUrl).let {
-        if (thumbnailUrl != null) it.thumbnail(glide.load(thumbnailUrl)) else it
+        if (thumbnailUrl != null) it.thumbnail(glide.load(thumbnailUrl).centerInside()) else it
     }.listener(requestListener).into(this)
 }
 
