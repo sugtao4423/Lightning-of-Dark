@@ -27,9 +27,7 @@ class TwitterHeaders(
         "X-Twitter-Client-Language" to "en",
     ).toHeaders()
 
-    val clientTransactionHeaders = defaultHeaders.newBuilder().apply {
-        add("Cookie", cookie)
-    }.build()
+    val clientTransactionHeaders = defaultHeaders
 
     val authenticatedHeaders = defaultHeaders.newBuilder().apply {
         add("Authorization", "Bearer $twitterWebBearer")
